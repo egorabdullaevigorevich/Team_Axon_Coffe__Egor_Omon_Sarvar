@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#211812">
+  <title>AXON COFFEE — Закажи свой кофе</title>
+  <style>
+    :root {
+      --dark: #211812;
+      --brown: #6f4933;
+      --cream: #f7f2eb;
+      --muted: #8d8178;
+      --orange: #d88b4a;
+      --white: #fff;
+      --line: #eee5dc;
+      --green: #527b57;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--cream);
+      color: var(--dark);
+    }
+    button { font: inherit; cursor: pointer; }
+    .app { max-width: 1100px; margin: auto; min-height: 100vh; padding: 0 22px 40px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 0; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; letter-spacing: 1.5px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      background: var(--dark); color: #f3c18e; font-size: 22px;
+    }
+    .brand small { display: block; color: var(--muted); font-size: 10px; letter-spacing: 2px; margin-top: 3px; }
+    .cart-button {
+      border: 0; background: var(--white); border-radius: 14px; padding: 12px 16px;
+      color: var(--dark); box-shadow: 0 5px 18px #3927190d; font-weight: 700;
+    }
+    .hero {
+      background: var(--dark); color: var(--white); border-radius: 26px;
+      padding: 38px; display: flex; justify-content: space-between; align-items: center;
+      overflow: hidden; position: relative; min-height: 230px;
+    }
+    .hero:after {
+      content: "☕"; position: absolute; right: 7%; top: 5px; font-size: 170px;
+      opacity: .13; transform: rotate(-15deg);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 540px; }
+    .eyebrow { color: #e5b17e; text-transform: uppercase; letter-spacing: 2px; font-size: 11px; font-weight: 700; }
+    h1 { font-size: clamp(30px, 5vw, 48px); margin: 12px 0; line-height: 1.08; }
+    .hero p { color: #d2c4b8; line-height: 1.6; margin: 0; max-width: 430px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin: 32px 0 17px; }
+    h2 { font-size: 23px; margin: 0; }
+    .section-head span { color: var(--muted); font-size: 13px; }
+    .categories { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 20px; }
+    .category {
+      border: 1px solid var(--line); background: var(--white); color: var(--brown);
+      border-radius: 30px; padding: 10px 17px; font-size: 13px; font-weight: 700;
+    }
+    .category.active { background: var(--dark); color: var(--white); border-color: var(--dark); }
+    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; }
+    .product {
+      background: var(--white); border: 1px solid #f0e9e2; border-radius: 20px;
+      padding: 17px; display: flex; flex-direction: column; min-height: 240px;
+    }
+    .product-visual {
+      height: 105px; border-radius: 15px; background: #f3e8dc; display: grid;
+      place-items: center; font-size: 55px; margin-bottom: 14px;
+    }
+    .product h3 { margin: 0 0 6px; font-size: 17px; }
+    .product p { margin: 0 0 15px; color: var(--muted); font-size: 12px; line-height: 1.4; flex: 1; }
+    .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price { font-weight: 800; }
+    .add {
+      border: 0; background: var(--dark); color: white; border-radius: 11px;
+      width: 38px; height: 38px; font-size: 22px;
+    }
+    .order-note {
+      margin-top: 28px; background: #eee5db; border-radius: 18px; padding: 18px;
+      display: flex; align-items: center; gap: 13px; color: var(--brown); font-size: 13px; line-height: 1.5;
+    }
+    footer { color: var(--muted); text-align: center; font-size: 12px; padding: 28px 0 10px; }
+    .overlay {
+      display: none; position: fixed; inset: 0; background: #160f0bd0; z-index: 5;
+      align-items: center; justify-content: center; padding: 18px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: var(--white); width: min(100%, 470px); max-height: 90vh; overflow: auto;
+      border-radius: 22px; padding: 24px; box-shadow: 0 20px 70px #0003;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .modal-head h2 { font-size: 22px; }
+    .close { border: 0; background: #f4eee8; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; }
+    .cart-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .cart-line small { display: block; color: var(--muted); margin-top: 4px; }
+    .quantity { display: flex; align-items: center; gap: 9px; }
+    .quantity button { border: 0; background: #f3ece5; width: 27px; height: 27px; border-radius: 8px; }
+    .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; margin: 20px 0; }
+    .field { margin: 13px 0; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; }
+    .field input, .field select {
+      width: 100%; border: 1px solid var(--line); background: #fff; border-radius: 11px;
+      padding: 12px; outline: none; color: var(--dark);
+    }
+    .primary {
+      width: 100%; border: 0; background: var(--orange); color: #211812;
+      border-radius: 12px; padding: 14px; font-weight: 800; margin-top: 8px;
+    }
+    .empty { color: var(--muted); text-align: center; padding: 25px 5px; }
+    .success { display: none; text-align: center; padding: 20px 5px; }
+    .success .check { font-size: 48px; }
+    @media (max-width: 720px) {
+      .app { padding: 0 15px 30px; }
+      .hero { padding: 27px 23px; min-height: 220px; }
+      .hero:after { right: -20px; top: 42px; font-size: 125px; }
+      .products { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+      .product { padding: 12px; }
+      .product-visual { height: 90px; font-size: 45px; }
+      .section-head { align-items: start; flex-direction: column; }
+    }
+    @media (max-width: 390px) {
+      .products { grid-template-columns: 1fr; }
+      .product { min-height: 0; }
+      .product-visual { height: 115px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>AXON COFFEE<small>SMART COFFEE STATIONS</small></div>
+      </div>
+      <button class="cart-button" onclick="openCart()">Корзина <span id="cartCount">0</span></button>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow">Твой кофе. Твой момент.</div>
+        <h1>Хороший день<br>начинается с кофе</h1>
+        <p>Выбирай любимый напиток, оформляй заказ в приложении и забирай его на станции AXON.</p>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Наше меню</h2>
+      <span>Выбери напиток и добавь в корзину</span>
+    </div>
+    <div class="categories">
+      <button class="category active" onclick="filterMenu('Все', this)">Все напитки</button>
+      <button class="category" onclick="filterMenu('Кофе', this)">Кофе</button>
+      <button class="category" onclick="filterMenu('Холодные', this)">Холодные</button>
+      <button class="category" onclick="filterMenu('Другое', this)">Другое</button>
+    </div>
+
+    <section class="products" id="products"></section>
+
+    <div class="order-note">
+      <span style="font-size:25px">ℹ️</span>
+      <div><b>Как это работает?</b><br>Добавь напиток в корзину, выбери размер и способ оплаты. В этой демонстрационной версии заказ оформляется локально — реальная оплата и подключение кофейной станции пока не настроены.</div>
+    </div>
+    <footer>© 2026 AXON COFFEE · Учебный проект</footer>
+  </div>
+
+  <div class="overlay" id="cartOverlay" onclick="outsideClose(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Твоя корзина</h2>
+        <button class="close" onclick="closeCart()">×</button>
+      </div>
+      <div id="cartContent"></div>
+      <div id="checkoutArea" style="display:none">
+        <div class="total"><span>Итого</span><span id="totalPrice">0 сум</span></div>
+        <div class="field">
+          <label for="station">Кофейная станция</label>
+          <select id="station"><option>AXON Station №1</option><option>AXON Station №2</option></select>
+        </div>
+        <div class="field">
+          <label for="payment">Способ оплаты</label>
+          <select id="payment"><option>Google Pay</option><option>Uzum Pay</option><option>Оплата на месте (демо)</option></select>
+        </div>
+        <div class="field">
+          <label for="phone">Номер телефона</label>
+          <input id="phone" type="tel" placeholder="+998 90 123 45 67">
+        </div>
+        <button class="primary" onclick="placeOrder()">Подтвердить заказ</button>
+      </div>
+      <div class="success" id="success">
+        <div class="check">✅</div>
+        <h2>Заказ оформлен!</h2>
+        <p id="successText">Это демонстрационный заказ. Платёж не был выполнен.</p>
+        <button class="primary" onclick="finishOrder()">Отлично</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const menu = [
+      {id:1, name:'Эспрессо', desc:'Крепкий классический кофе', price:15000, icon:'☕', cat:'Кофе'},
+      {id:2, name:'Американо', desc:'Эспрессо с горячей водой', price:18000, icon:'🫖', cat:'Кофе'},
+      {id:3, name:'Капучино', desc:'Кофе с нежной молочной пеной', price:22000, icon:'🥛', cat:'Кофе'},
+      {id:4, name:'Латте', desc:'Мягкий вкус и много молока', price:25000, icon:'☕', cat:'Кофе'},
+      {id:5, name:'Айс-кофе', desc:'Освежающий холодный кофе', price:24000, icon:'🧋', cat:'Холодные'},
+      {id:6, name:'Горячий шоколад', desc:'Сладкий шоколадный напиток', price:23000, icon:'🍫', cat:'Другое'}
+    ];
+    const cart = {};
+    let currentCategory = 'Все';
+    const money = n => n.toLocaleString('ru-RU') + ' сум';
+
+    function renderProducts() {
+      const list = menu.filter(p => currentCategory === 'Все' || p.cat === currentCategory);
+      document.getElementById('products').innerHTML = list.map(p => `
+        <article class="product">
+          <div class="product-visual">${p.icon}</div>
+          <h3>${p.name}</h3>
+          <p>${p.desc}</p>
+          <div class="product-bottom">
+            <span class="price">${money(p.price)}</span>
+            <button class="add" aria-label="Добавить ${p.name}" onclick="addToCart(${p.id})">+</button>
+          </div>
+        </article>`).join('');
+    }
+    function filterMenu(category, button) {
+      currentCategory = category;
+      document.querySelectorAll('.category').forEach(b => b.classList.remove('active'));
+      button.classList.add('active');
+      renderProducts();
+    }
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartCount();
+    }
+    function updateCartCount() {
+      document.getElementById('cartCount').textContent = Object.values(cart).reduce((a,b) => a+b, 0);
+    }
+    function openCart() {
+      document.getElementById('cartOverlay').classList.add('show');
+      document.getElementById('success').style.display = 'none';
+      renderCart();
+    }
+    function closeCart() { document.getElementById('cartOverlay').classList.remove('show'); }
+    function outsideClose(e) { if (e.target.id === 'cartOverlay') closeCart(); }
+    function changeQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartCount(); renderCart();
+    }
+    function renderCart() {
+      const items = menu.filter(p => cart[p.id]);
+      const content = document.getElementById('cartContent');
+      const checkout = document.getElementById('checkoutArea');
+      if (!items.length) {
+        content.innerHTML = '<div class="empty">Корзина пока пустая.<br>Добавь напиток из меню ☕</div>';
+        checkout.style.display = 'none';
+        return;
+      }
+      content.innerHTML = items.map(p => `
+        <div class="cart-line">
+          <div><b>${p.name}</b><small>${money(p.price)} за шт.</small></div>
+          <div class="quantity">
+            <button onclick="changeQty(${p.id}, -1)">−</button>
+            <b>${cart[p.id]}</b>
+            <button onclick="changeQty(${p.id}, 1)">+</button>
+          </div>
+        </div>`).join('');
+      const total = items.reduce((sum,p) => sum + p.price * cart[p.id], 0);
+      document.getElementById('totalPrice').textContent = money(total);
+      checkout.style.display = 'block';
+    }
+    function placeOrder() {
+      const phone = document.getElementById('phone').value.trim();
+      if (!phone) { alert('Пожалуйста, укажи номер телефона.'); return; }
+      const orderNumber = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('cartContent').style.display = 'none';
+      document.getElementById('checkoutArea').style.display = 'none';
+      document.getElementById('successText').textContent =
+        `Номер заказа: #${orderNumber}. Это демонстрация интерфейса: реальная оплата и отправка заказа на станцию не выполняются.`;
+      document.getElementById('success').style.display = 'block';
+      Object.keys(cart).forEach(k => delete cart[k]);
+      updateCartCount();
+    }
+    function finishOrder() {
+      document.getElementById('cartContent').style.display = 'block';
+      document.getElementById('success').style.display = 'none';
+      closeCart();
+    }
+    renderProducts();
+  </script>
+</body>
+</html>
